@@ -18,12 +18,12 @@ import {
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
 export const firebaseConfig = {
-  apiKey: "AIzaSyB8mzNKQvCW2hQJF9yIEE5D1vxYoEQPlq4",
-  authDomain: "tagnet-1ebb0.firebaseapp.com",
-  projectId: "tagnet-1ebb0",
-  storageBucket: "tagnet-1ebb0.firebasestorage.app",
-  messagingSenderId: "402830091232",
-  appId: "1:402830091232:web:bbe5394218216de57e0185"
+  apiKey: "AIzaSyBRWfQ0hx_m1-hODJ5CSt2kjHk3eIYUdbg",
+  authDomain: "tajtow-d4cb5.firebaseapp.com",
+  projectId: "tajtow-d4cb5",
+  storageBucket: "tajtow-d4cb5.firebasestorage.app",
+  messagingSenderId: "741908052193",
+  appId: "1:741908052193:web:f727a1215916fb16d4dfa0"
 };
 
 export const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
@@ -378,7 +378,7 @@ export function initAppShell({ pageKey, onLogout } = {}) {
       <div class="brand">
         <div class="brand-badge">📡</div>
         <div>
-          <h1>ONE تاج النت</h1>
+          <h1> تاج النت TWO/h1>
           <span>إدارة المحل والمخزون</span>
         </div>
       </div>
@@ -661,7 +661,6 @@ export function computeTreasurySummary({
   let pendingHandoverCount = 0;
   let pendingHandoverSum = 0;
   let totalBankFees = 0;
-  let transferredToProfits = 0;
 
   const resolveActor = (obj) =>
     cleanStr(
@@ -796,7 +795,7 @@ export function computeTreasurySummary({
     });
   });
 
-  // 5. حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي / تسليم عهدة / تصفية العهدة إلى الأرباح)
+  // 5. حركات الخزينة اليدوية (إيداع / سحب / تحويل داخلي / تسليم عهدة)
   treasuryTx.forEach((tx) => {
     if (!tx || tx.deleted) return;
     const amt = toNumber(tx.amount, 0);
@@ -805,24 +804,7 @@ export function computeTreasurySummary({
     const by = resolveActor(tx);
     const rawNote = cleanStr(tx.note, "");
 
-    if (tx.type === "profit_transfer") {
-      // تصفية العهدة وتحويل المتبقي إلى حساب الأرباح (سحب أرباح نقدية خارج الخزينة والعهدة)
-      transferredToProfits += amt;
-      entries.push({
-        docId: tx.id,
-        deletable: true,
-        isProfitTransfer: true,
-        source: "profit_transfer",
-        dateMs,
-        kind: "تحويل إلى الأرباح",
-        account: "custody",
-        inAmt: 0,
-        outAmt: amt,
-        status: "approved",
-        note: rawNote || "تصفية رصيد العهدة وتحويل المتبقي إلى حساب الأرباح (خارج الخزينة)",
-        by
-      });
-    } else if (tx.type === "transfer") {
+    if (tx.type === "transfer") {
       const fromAcc = normalizeAccount(tx.fromAccount);
       const toAcc = normalizeAccount(tx.toAccount);
       const baseNote = rawNote || `تحويل من ${accLabel(fromAcc)} إلى ${accLabel(toAcc)}`;
@@ -951,7 +933,6 @@ export function computeTreasurySummary({
     custodyIn: Number(custodyIn.toFixed(2)),
     custodyOut: Number(custodyOut.toFixed(2)),
     custodyBalance,
-    transferredToProfits: Number(transferredToProfits.toFixed(2)),
     totalBankFees: Number(totalBankFees.toFixed(2)),
     totalLiquidity: Number((cashBalance + networkBalance).toFixed(2)),
     pendingHandoverCount,
