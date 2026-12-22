@@ -378,7 +378,7 @@ export function initAppShell({ pageKey, onLogout } = {}) {
       <div class="brand">
         <div class="brand-badge">📡</div>
         <div>
-          <h1>تاج النت</h1>
+          <h1>TOW تاج النت</h1>
           <span>إدارة المحل والمخزون</span>
         </div>
       </div>
